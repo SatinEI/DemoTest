@@ -1,25 +1,37 @@
-﻿<Window x:Class="WpfApp1.ShoeListWindow"
+<Window x:Class="WpfApp1.ShoeListWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:WpfApp1"
-        mc:Ignorable="d"
-        Title="ShoeListWindow" Height="450" Width="800"
+        Title="Список товаров" Height="450" Width="800" MinWidth="660" MinHeight="350"
         WindowStartupLocation="CenterScreen">
     <DockPanel>
-        <StackPanel DockPanel.Dock="Top" HorizontalAlignment="Right" VerticalAlignment="Top" Orientation="Horizontal">
-            <TextBlock Margin="10,2" Padding="5" x:Name="UserInfo"/>
-            <Button Margin="3,2" Padding="5" Content="Выход" Click="Button_Click"/>
-        </StackPanel>
-        <ScrollViewer DockPanel.Dock="Top">
-            <ItemsControl x:Name="ItemsControl">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <local:ProductControl DataContext="{Binding}"/>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
+        <DockPanel DockPanel.Dock="Top" Margin="8,9">
+            <Button x:Name="AddButton" DockPanel.Dock="Left" Content="Добавить товар"
+                     Click="Add_Click" Visibility="Collapsed"/>
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <TextBlock x:Name="UserInfo" VerticalAlignment="Center" Margin="8,0,16,0"/>
+                <Button Content="Выход" Click="SignOut_Click"/>
+            </StackPanel>
+        </DockPanel>
+        <DockPanel x:Name="SearchTools" DockPanel.Dock="Top" Margin="12,5,12,7" Visibility="Collapsed">
+            <Label Content="_Поиск:" Target="{Binding ElementName=SearchBox}" Margin="0,0,12,0"/>
+            <TextBox x:Name="SearchBox" VerticalContentAlignment="Center" TextChanged="Search_Changed"/>
+        </DockPanel>
+        <ListBox x:Name="ItemsControl" ItemsSource="{Binding Products}" BorderThickness="0"
+                 Padding="12,0,24,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 PreviewKeyDown="Items_KeyDown" AutomationProperties.Name="Список товаров">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                    <Setter Property="Padding" Value="0"/>
+                    <EventSetter Event="MouseLeftButtonUp" Handler="Product_Click"/>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <local:ProductControl/>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
     </DockPanel>
 </Window>

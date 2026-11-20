@@ -1,62 +1,51 @@
-﻿using System.Text;
+using Microsoft.Data.SqlClient;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
-namespace WpfApp1
+namespace WpfApp1;
+
+public partial class MainWindow : Window
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
-    public partial class MainWindow : Window
+    public MainWindow() => InitializeComponent();
+
+    private void SignIn_Click(object sender, RoutedEventArgs e)
     {
-        public MainWindow()
+        var login = LoginBox.Text.Trim();
+        var password = PasswordBox.Password;
+        if (login.Length == 0 || password.Length == 0)
         {
-            InitializeComponent();
+            LoginError.Text = "Введите логин и пароль.";
+            return;
         }
 
-        private void Button_Click(object sender, RoutedEventArgs e)
+        try
         {
-            var login = LoginBox.Text;
-            var password = PasswordBox.Password;
-
-            if (string.IsNullOrEmpty(login) || string.IsNullOrEmpty(password))
+            using var db = new TestdeSatineiContext();
+            var user = db.Users.SingleOrDefault(u => u.Login == login);
+            if (user is null || user.Password != password)
             {
-                MessageBox.Show("Не все данные заполнены","Ошибка",MessageBoxButton.OK,MessageBoxImage.Exclamation);
+                LoginError.Text = "Неверный логин или пароль.";
+                PasswordBox.Clear();
                 return;
             }
-            using var context = new TestdeSatineiContext();
-            var user = context.Users.FirstOrDefault(u =>
-                                    u.Login == login &&
-                                    u.Password == password);
 
-            if (user is null)
-            {
-                MessageBox.Show("Пользователь не найден","Ошибка",MessageBoxButton.OK,MessageBoxImage.Error);
-            }
-
-            if (user.RoleId is null)
-            {
-                MessageBox.Show("Роль пользователя не найдена");
-            }
-
-            var window = new ShoeListWindow(user);
-            window.Show();
-            Close();
-
+            ShowCatalog(user);
         }
-
-        private void Button_Click_1(object sender, RoutedEventArgs e)
+        catch (SqlException)
         {
-            var window = new ShoeListWindow(null);
-            window.Show();
-            Close();
+            LoginError.Text = "Не удалось подключиться к Demoex_1.";
         }
+        catch (InvalidOperationException error)
+        {
+            LoginError.Text = error.Message;
+        }
+    }
+
+    private void Guest_Click(object sender, RoutedEventArgs e) => ShowCatalog(null);
+
+    private void ShowCatalog(User? user)
+    {
+        var catalog = new ShoeListWindow(user);
+        catalog.Show();
+        Close();
     }
 }

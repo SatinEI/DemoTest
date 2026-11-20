@@ -7,9 +7,15 @@ public partial class Company
 {
     public int Id { get; set; }
 
-    public string Name { get; set; } = null!;
+    public string? Name { get; set; }
 
     public virtual ICollection<Product> ProductManufacturers { get; set; } = new List<Product>();
 
-    public virtual ICollection<Product> ProductProviders { get; set; } = new List<Product>();
+}
+
+public sealed class Supplier
+{
+    public int Id { get; set; }
+
+    public string? Name { get; set; }
 }

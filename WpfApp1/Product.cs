@@ -5,13 +5,15 @@ namespace WpfApp1;
 
 public partial class Product
 {
-    public string Article { get; set; } = null!;
+    public int Id { get; set; }
 
-    public string Name { get; set; } = null!;
+    public string? Article { get; set; }
 
-    public string Unit { get; set; } = null!;
+    public string? Name { get; set; }
 
-    public int Price { get; set; }
+    public string? Unit { get; set; }
+
+    public decimal? Price { get; set; }
 
     public int ProviderId { get; set; }
 
@@ -19,11 +21,11 @@ public partial class Product
 
     public int CategoryId { get; set; }
 
-    public int CurrentDiscount { get; set; }
+    public double? CurrentDiscount { get; set; }
 
-    public int Count { get; set; }
+    public double? Count { get; set; }
 
-    public string Description { get; set; } = null!;
+    public string? Description { get; set; }
 
     public string? PhotoPath { get; set; }
 
@@ -33,5 +35,5 @@ public partial class Product
 
     public virtual ICollection<OrderProduct> OrderProducts { get; set; } = new List<OrderProduct>();
 
-    public virtual Company Provider { get; set; } = null!;
+    public virtual Supplier Provider { get; set; } = null!;
 }

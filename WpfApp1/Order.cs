@@ -7,15 +7,15 @@ public partial class Order
 {
     public int OrderId { get; set; }
 
-    public DateOnly OrderedDate { get; set; }
+    public DateTime? OrderedDate { get; set; }
 
-    public DateOnly DeliveryDate { get; set; }
+    public DateTime? DeliveryDate { get; set; }
 
     public int PickUpPointId { get; set; }
 
     public int UserId { get; set; }
 
-    public int DeliveryCode { get; set; }
+    public double? DeliveryCode { get; set; }
 
     public int StatusId { get; set; }
 

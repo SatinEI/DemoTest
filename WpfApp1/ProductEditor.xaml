@@ -1,0 +1,58 @@
+<Window x:Class="WpfApp1.ProductEditor"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Карточка товара" Width="440" SizeToContent="Height" MaxHeight="720"
+        MinWidth="360" WindowStartupLocation="CenterOwner" Style="{StaticResource {x:Type Window}}">
+    <DockPanel>
+        <TextBlock x:Name="ProductId" DockPanel.Dock="Top" Margin="10,8,10,0" Visibility="Collapsed"/>
+        <StackPanel DockPanel.Dock="Bottom" Margin="10,6,10,10">
+            <TextBlock x:Name="EditorError" FontWeight="Bold" TextWrapping="Wrap" Margin="0,0,0,6"
+                       Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
+            <DockPanel LastChildFill="False">
+                <Button x:Name="DeleteProductButton" DockPanel.Dock="Left" Content="Удалить товар"
+                        Visibility="Collapsed" Click="DeleteProduct_Click"/>
+                <Button x:Name="SaveButton" DockPanel.Dock="Right" Content="Сохранить" IsDefault="True"
+                        Style="{StaticResource PrimaryButton}" Click="Save_Click"/>
+                <Button x:Name="BackButton" DockPanel.Dock="Right" Content="Назад" IsCancel="True" Margin="0,0,6,0"/>
+            </DockPanel>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="Fields" Margin="10,4,10,6">
+                <StackPanel.Resources>
+                    <Style TargetType="Label">
+                        <Setter Property="Padding" Value="0,0,0,2"/>
+                        <Setter Property="Margin" Value="0,4,0,0"/>
+                    </Style>
+                </StackPanel.Resources>
+                <Label Content="Артикул" Target="{Binding ElementName=ArticleBox}"/>
+                <TextBox x:Name="ArticleBox" MaxLength="255"/>
+                <Label Content="Наименование" Target="{Binding ElementName=NameBox}"/>
+                <TextBox x:Name="NameBox" MaxLength="255"/>
+                <Label Content="Категория" Target="{Binding ElementName=CategoryBox}"/>
+                <ComboBox x:Name="CategoryBox" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                <Label Content="Описание" Target="{Binding ElementName=DescriptionBox}"/>
+                <TextBox x:Name="DescriptionBox" MaxLength="255" Height="50" AcceptsReturn="True"
+                         TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                <Label Content="Производитель" Target="{Binding ElementName=ManufacturerBox}"/>
+                <ComboBox x:Name="ManufacturerBox" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                <Label Content="Поставщик" Target="{Binding ElementName=SupplierBox}"/>
+                <ComboBox x:Name="SupplierBox" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+                <Label Content="Цена, ₽" Target="{Binding ElementName=PriceBox}"/>
+                <TextBox x:Name="PriceBox" MaxLength="18"/>
+                <Label Content="Ед. измерения" Target="{Binding ElementName=UnitBox}"/>
+                <TextBox x:Name="UnitBox" MaxLength="255"/>
+                <Label Content="На складе" Target="{Binding ElementName=StockBox}"/>
+                <TextBox x:Name="StockBox" MaxLength="10"/>
+                <Label Content="Скидка, %" Target="{Binding ElementName=DiscountBox}"/>
+                <TextBox x:Name="DiscountBox" MaxLength="6"/>
+                <StackPanel x:Name="PhotoFields" Visibility="Collapsed" Margin="0,8,0,0">
+                    <Image x:Name="Preview" Height="90" Stretch="Uniform" HorizontalAlignment="Left"/>
+                    <Button Content="Заменить фото" Click="ChoosePhoto_Click" Margin="0,4,0,0" HorizontalAlignment="Left"/>
+                    <Button x:Name="RemovePhotoButton" Content="Убрать фото" Click="RemovePhoto_Click"
+                            Margin="0,4,0,0" HorizontalAlignment="Left"/>
+                    <TextBlock x:Name="PhotoStatus" TextWrapping="Wrap"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

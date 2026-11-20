@@ -1,31 +1,29 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
-namespace WpfApp1
+namespace WpfApp1;
+
+public partial class ProductControl : UserControl
 {
-    /// <summary>
-    /// Логика взаимодействия для ProductControl.xaml
-    /// </summary>
-    public partial class ProductControl : UserControl
-    {
-        public ProductControl()
-        {
-            InitializeComponent();
-        }
+    public ProductControl() => InitializeComponent();
 
-        private void UserControl_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
-        {
-            //Проверки на скидку и т.д.
-        }
+    private void Product_Changed(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is not Product product)
+            return;
+
+        var discount = product.CurrentDiscount ?? 0;
+        var price = product.Price ?? 0;
+        var discounted = discount > 0 && price > 0;
+        Photo.Source = ProductPhotos.Display(product.PhotoPath);
+        OriginalPrice.Visibility = discounted ? Visibility.Visible : Visibility.Collapsed;
+        OriginalPrice.Text = $"{price:N2} ₽";
+        CurrentPrice.Text = $"{price * (1 - (decimal)discount / 100):N2} ₽";
+        var count = product.Count ?? 0;
+        Stock.Text = count == 0 ? "Количество на складе: 0 (нет в наличии)" : $"Количество на складе: {count:0.##}";
+        Discount.Text = $"{discount:0.##}";
+        Card.Background = discount > 15 ? (Brush)FindResource("DiscountBackground") : Brushes.White;
+        Foreground = discount > 15 ? Brushes.White : Brushes.Black;
     }
 }

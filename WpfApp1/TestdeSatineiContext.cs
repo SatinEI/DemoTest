@@ -1,119 +1,150 @@
-﻿using System;
-using System.Collections.Generic;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace WpfApp1;
 
 public partial class TestdeSatineiContext : DbContext
 {
-    public TestdeSatineiContext()
-    {
-    }
+    public TestdeSatineiContext() { }
 
-    public TestdeSatineiContext(DbContextOptions<TestdeSatineiContext> options)
-        : base(options)
-    {
-    }
+    public TestdeSatineiContext(DbContextOptions<TestdeSatineiContext> options) : base(options) { }
 
-    public virtual DbSet<Company> Companies { get; set; }
-
-    public virtual DbSet<Order> Orders { get; set; }
-
-    public virtual DbSet<OrderProduct> OrderProducts { get; set; }
-
-    public virtual DbSet<OrderStatus> OrderStatuses { get; set; }
-
-    public virtual DbSet<PickUpPoint> PickUpPoints { get; set; }
-
-    public virtual DbSet<Product> Products { get; set; }
-
-    public virtual DbSet<ProductCategory> ProductCategories { get; set; }
-
-    public virtual DbSet<Role> Roles { get; set; }
-
-    public virtual DbSet<User> Users { get; set; }
+    public DbSet<Company> Companies => Set<Company>();
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderProduct> OrderProducts => Set<OrderProduct>();
+    public DbSet<OrderStatus> OrderStatuses => Set<OrderStatus>();
+    public DbSet<PickUpPoint> PickUpPoints => Set<PickUpPoint>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<ProductCategory> ProductCategories => Set<ProductCategory>();
+    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<User> Users => Set<User>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=dbsrv\\ov2025;Initial Catalog=testde_satinei;Integrated Security=True;Trust Server Certificate=True");
+    {
+        if (optionsBuilder.IsConfigured)
+            return;
+
+        var connection = Environment.GetEnvironmentVariable("DEMOEX_CONNECTION_STRING") ??
+            "Server=SATINEI;Database=Demoex_1;Integrated Security=True;TrustServerCertificate=True;Connect Timeout=5";
+        try
+        {
+            var settings = new SqlConnectionStringBuilder(connection);
+            if (string.IsNullOrWhiteSpace(settings.DataSource) || string.IsNullOrWhiteSpace(settings.InitialCatalog))
+                throw new ArgumentException();
+            optionsBuilder.UseSqlServer(settings.ConnectionString);
+        }
+        catch (ArgumentException)
+        {
+            throw new InvalidOperationException("Проверьте сервер и имя базы в DEMOEX_CONNECTION_STRING и повторите попытку.");
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Order>(entity =>
+        modelBuilder.Entity<Company>(entity =>
         {
-            entity.HasOne(d => d.PickUpPoint).WithMany(p => p.Orders)
-                .HasForeignKey(d => d.PickUpPointId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Orders_PickUpPoint");
-
-            entity.HasOne(d => d.Status).WithMany(p => p.Orders)
-                .HasForeignKey(d => d.StatusId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Orders_OrderStatuses");
-
-            entity.HasOne(d => d.User).WithMany(p => p.Orders)
-                .HasForeignKey(d => d.UserId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Orders_Users");
+            entity.ToTable("Manufactorers$", "dbo");
+            entity.Property(e => e.Id).HasColumnName("ManufactorerID").ValueGeneratedNever();
+            entity.Property(e => e.Name).HasColumnName("ManufactorerName").HasMaxLength(255)
+                .HasConversion(value => value, value => value == null ? null : value.Trim());
         });
 
-        modelBuilder.Entity<OrderProduct>(entity =>
+        modelBuilder.Entity<Supplier>(entity =>
         {
-            entity.HasKey(e => new { e.OrderId, e.Article });
+            entity.ToTable("Suppliers$", "dbo");
+            entity.Property(e => e.Id).HasColumnName("SupplierID").ValueGeneratedNever();
+            entity.Property(e => e.Name).HasColumnName("SupplierName").HasMaxLength(255);
+        });
 
-            entity.Property(e => e.Article).HasMaxLength(50);
+        modelBuilder.Entity<ProductCategory>(entity =>
+        {
+            entity.ToTable("Categories$", "dbo");
+            entity.Property(e => e.Id).HasColumnName("CategoryID").ValueGeneratedNever();
+            entity.Property(e => e.Name).HasColumnName("CategoryName").HasMaxLength(255);
+        });
 
-            entity.HasOne(d => d.ArticleNavigation).WithMany(p => p.OrderProducts)
-                .HasForeignKey(d => d.Article)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_OrderProducts_Products");
+        modelBuilder.Entity<Role>(entity =>
+        {
+            entity.ToTable("Roles$", "dbo");
+            entity.Property(e => e.Id).HasColumnName("RoleID").ValueGeneratedNever();
+            entity.Property(e => e.Name).HasColumnName("RoleName").HasMaxLength(255);
+        });
 
-            entity.HasOne(d => d.Order).WithMany(p => p.OrderProducts)
-                .HasForeignKey(d => d.OrderId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_OrderProducts_Orders");
+        modelBuilder.Entity<OrderStatus>(entity =>
+        {
+            entity.ToTable("Statuses$", "dbo");
+            entity.Property(e => e.Id).HasColumnName("StatusID").ValueGeneratedNever();
+            entity.Property(e => e.Name).HasColumnName("StatusName").HasMaxLength(255)
+                .HasConversion(value => value, value => value == null ? null : value.Trim());
         });
 
         modelBuilder.Entity<PickUpPoint>(entity =>
         {
-            entity.ToTable("PickUpPoint");
-        });
-
-        modelBuilder.Entity<Product>(entity =>
-        {
-            entity.HasKey(e => e.Article);
-
-            entity.HasIndex(e => e.Article, "UQ_Products_Article").IsUnique();
-
-            entity.Property(e => e.Article).HasMaxLength(50);
-            entity.Property(e => e.Unit).HasMaxLength(50);
-
-            entity.HasOne(d => d.Category).WithMany(p => p.Products)
-                .HasForeignKey(d => d.CategoryId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Products_ProductCategories");
-
-            entity.HasOne(d => d.Manufacturer).WithMany(p => p.ProductManufacturers)
-                .HasForeignKey(d => d.ManufacturerId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Products_Companies_Manufacturer");
-
-            entity.HasOne(d => d.Provider).WithMany(p => p.ProductProviders)
-                .HasForeignKey(d => d.ProviderId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Products_Companies_Provider");
+            entity.ToTable("Adresses$", "dbo");
+            entity.Property(e => e.Id).HasColumnName("AddressID").ValueGeneratedNever();
+            entity.Property(e => e.Address).HasColumnName("AddressName").HasMaxLength(255);
         });
 
         modelBuilder.Entity<User>(entity =>
         {
-            entity.HasIndex(e => e.Login, "UQ_Users_Login").IsUnique();
-
+            entity.ToTable("Users$", "dbo");
+            entity.Property(e => e.Id).HasColumnName("UserID").ValueGeneratedNever();
+            entity.Property(e => e.FullName).HasColumnName("Name").HasMaxLength(255);
             entity.Property(e => e.Login).HasMaxLength(255);
             entity.Property(e => e.Password).HasMaxLength(255);
+            entity.HasIndex(e => e.Login).IsUnique();
+            entity.HasOne(e => e.Role).WithMany(e => e.Users).HasForeignKey(e => e.RoleId)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
 
-            entity.HasOne(d => d.Role).WithMany(p => p.Users)
-                .HasForeignKey(d => d.RoleId)
-                .HasConstraintName("FK_Users_Roles");
+        modelBuilder.Entity<Product>(entity =>
+        {
+            entity.ToTable("Products$", "dbo");
+            entity.Property(e => e.Id).HasColumnName("ProductID").ValueGeneratedNever();
+            entity.Property(e => e.Article).HasColumnName("Articule").HasMaxLength(255);
+            entity.Property(e => e.Name).HasColumnName("ProductName").HasMaxLength(255);
+            entity.Property(e => e.Unit).HasMaxLength(255);
+            entity.Property(e => e.Price).HasColumnName("Цена").HasConversion<double>().HasColumnType("float");
+            entity.Property(e => e.ProviderId).HasColumnName("SupplierID");
+            entity.Property(e => e.ManufacturerId).HasColumnName("ManufactorerID");
+            entity.Property(e => e.CurrentDiscount).HasColumnName("Discount");
+            entity.Property(e => e.Count).HasColumnName("Quantity");
+            entity.Property(e => e.Description).HasColumnName("Product Info").HasMaxLength(255);
+            entity.Property(e => e.PhotoPath).HasColumnName("Image").HasMaxLength(255);
+            entity.HasIndex(e => e.Article).IsUnique();
+            entity.HasOne(e => e.Category).WithMany(e => e.Products).HasForeignKey(e => e.CategoryId)
+                .OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(e => e.Manufacturer).WithMany(e => e.ProductManufacturers).HasForeignKey(e => e.ManufacturerId)
+                .OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(e => e.Provider).WithMany().HasForeignKey(e => e.ProviderId)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        modelBuilder.Entity<Order>(entity =>
+        {
+            entity.ToTable("Orders$", "dbo");
+            entity.Property(e => e.OrderId).ValueGeneratedNever();
+            entity.Property(e => e.OrderedDate).HasColumnName("Order Date").HasColumnType("datetime");
+            entity.Property(e => e.DeliveryDate).HasColumnName("Delivery Date").HasColumnType("datetime");
+            entity.Property(e => e.PickUpPointId).HasColumnName("AdressID");
+            entity.HasOne(e => e.PickUpPoint).WithMany(e => e.Orders).HasForeignKey(e => e.PickUpPointId)
+                .OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(e => e.Status).WithMany(e => e.Orders).HasForeignKey(e => e.StatusId)
+                .OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(e => e.User).WithMany(e => e.Orders).HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.NoAction);
+        });
+
+        modelBuilder.Entity<OrderProduct>(entity =>
+        {
+            entity.ToTable("OrderItems$", "dbo");
+            entity.HasKey(e => new { e.OrderId, e.ProductId });
+            entity.Property(e => e.Count).HasColumnName("Quantity");
+            entity.HasOne(e => e.Order).WithMany(e => e.OrderProducts).HasForeignKey(e => e.OrderId)
+                .OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(e => e.Product).WithMany(e => e.OrderProducts).HasForeignKey(e => e.ProductId)
+                .OnDelete(DeleteBehavior.NoAction);
         });
 
         OnModelCreatingPartial(modelBuilder);
